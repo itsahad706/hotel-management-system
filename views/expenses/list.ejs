@@ -1,0 +1,89 @@
+<%- include('../partials/app-top', { title: 'Expenses' }) %>
+
+<div class="page-header">
+  <div><h1>Expenses</h1><div class="subtitle"><%= expenses.length %> record(s)</div></div>
+  <button class="btn btn-primary btn-sm no-print" data-bs-toggle="modal" data-bs-target="#addExpenseModal"><i class="bi bi-plus-lg"></i> Record Expense</button>
+</div>
+
+<div class="table-card p-3 mb-3">
+  <%- include('../partials/date-filter', { dateRange, baseUrl: '/expenses' }) %>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="stat-card"><div class="stat-icon bg-danger"><i class="bi bi-wallet2"></i></div>
+      <div><div class="stat-value">$<%= Number(totals.total).toFixed(2) %></div><div class="stat-label">Total Expenses (period)</div></div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="table-card p-3 h-100">
+      <h6 class="fw-bold mb-2 small">By Category</h6>
+      <% byCategory.forEach(c => { %>
+        <div class="d-flex justify-content-between small border-bottom py-1">
+          <span><%= c.category %></span><span class="fw-semibold">$<%= Number(c.total).toFixed(2) %></span>
+        </div>
+      <% }) %>
+      <% if (byCategory.length===0) { %><p class="text-muted small mb-0">No data.</p><% } %>
+    </div>
+  </div>
+</div>
+
+<div class="table-card">
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Method</th><th>Recorded By</th><th class="text-end">Amount</th><th class="text-end no-print">Actions</th></tr></thead>
+    <tbody>
+      <% if (expenses.length === 0) { %>
+        <tr><td colspan="7" class="text-center text-muted py-4">No expenses for this period.</td></tr>
+      <% } %>
+      <% expenses.forEach(e => { %>
+        <tr>
+          <td><%= new Date(e.expense_date).toLocaleDateString() %></td>
+          <td><span class="badge bg-light text-dark border"><%= e.category %></span></td>
+          <td><%= e.description || '—' %></td>
+          <td class="text-capitalize"><%= e.payment_method %></td>
+          <td class="small"><%= e.user_name || 'System' %></td>
+          <td class="text-end fw-semibold">$<%= Number(e.amount).toFixed(2) %></td>
+          <td class="text-end no-print">
+            <form action="/expenses/<%= e.id %>?_method=DELETE" method="POST" data-confirm="Delete this expense?">
+              <%- include('../partials/csrf') %>
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<div class="modal fade" id="addExpenseModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="/expenses" method="POST">
+        <%- include('../partials/csrf') %>
+        <div class="modal-header"><h5 class="modal-title">Record Expense</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label">Category *</label>
+            <input class="form-control" name="category" list="catList" required placeholder="Utilities, Salaries, Maintenance...">
+            <datalist id="catList">
+              <option value="Utilities"><option value="Salaries"><option value="Maintenance">
+              <option value="Marketing"><option value="Laundry Service"><option value="Amenities">
+            </datalist>
+          </div>
+          <div class="mb-3"><label class="form-label">Description</label><input class="form-control" name="description"></div>
+          <div class="row g-3">
+            <div class="col-6"><label class="form-label">Amount *</label><input type="number" step="0.01" min="0.01" class="form-control" name="amount" required></div>
+            <div class="col-6"><label class="form-label">Date *</label><input type="date" class="form-control" name="expense_date" value="<%= new Date().toISOString().slice(0,10) %>" required></div>
+          </div>
+          <div class="mt-3"><label class="form-label">Payment Method</label>
+            <select class="form-select" name="payment_method">
+              <option value="cash">Cash</option><option value="bank">Bank</option><option value="card">Card</option><option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn btn-primary">Save Expense</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/app-bottom') %>

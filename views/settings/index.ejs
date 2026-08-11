@@ -1,0 +1,41 @@
+<%- include('../partials/app-top', { title: 'Settings' }) %>
+
+<div class="page-header"><h1>Settings</h1><div class="subtitle">Configure your hotel profile and system defaults</div></div>
+
+<div class="form-card" style="max-width:750px">
+  <form method="POST" action="/settings?_method=PUT">
+    <%- include('../partials/csrf') %>
+
+    <h6 class="fw-bold mb-3">Hotel Profile</h6>
+    <div class="row g-3 mb-4">
+      <div class="col-md-6"><label class="form-label">Hotel Name *</label><input class="form-control" name="hotel_name" value="<%= settings.hotel_name %>" required></div>
+      <div class="col-md-6"><label class="form-label">Tax Number</label><input class="form-control" name="tax_number" value="<%= settings.tax_number || '' %>"></div>
+      <div class="col-md-8"><label class="form-label">Address</label><input class="form-control" name="address" value="<%= settings.address || '' %>"></div>
+      <div class="col-md-4"><label class="form-label">Phone</label><input class="form-control" name="phone" value="<%= settings.phone || '' %>"></div>
+      <div class="col-md-6"><label class="form-label">Email</label><input type="email" class="form-control" name="email" value="<%= settings.email || '' %>"></div>
+    </div>
+
+    <h6 class="fw-bold mb-3">Front Desk Policy</h6>
+    <div class="row g-3 mb-4">
+      <div class="col-md-3"><label class="form-label">Check-in Time</label><input type="time" class="form-control" name="check_in_time" value="<%= settings.check_in_time %>"></div>
+      <div class="col-md-3"><label class="form-label">Check-out Time</label><input type="time" class="form-control" name="check_out_time" value="<%= settings.check_out_time %>"></div>
+    </div>
+
+    <h6 class="fw-bold mb-3">System Defaults</h6>
+    <div class="row g-3 mb-4">
+      <div class="col-md-3"><label class="form-label">Currency Symbol</label><input class="form-control" name="currency_symbol" value="<%= settings.currency_symbol %>"></div>
+      <div class="col-md-3"><label class="form-label">Default Tax Rate (%)</label><input type="number" step="0.01" min="0" max="100" class="form-control" name="default_tax_rate" value="<%= settings.default_tax_rate %>"></div>
+      <div class="col-md-3"><label class="form-label">Booking Number Prefix</label><input class="form-control" name="booking_prefix" value="<%= settings.booking_prefix %>"></div>
+      <div class="col-md-3"><label class="form-label">Purchase Number Prefix</label><input class="form-control" name="purchase_prefix" value="<%= settings.purchase_prefix %>"></div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Settings</button>
+  </form>
+</div>
+
+<div class="form-card mt-3" style="max-width:750px">
+  <h6 class="fw-bold mb-2">Account</h6>
+  <a href="/auth/change-password" class="btn btn-outline-secondary btn-sm"><i class="bi bi-key"></i> Change My Password</a>
+</div>
+
+<%- include('../partials/app-bottom') %>

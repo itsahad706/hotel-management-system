@@ -1,0 +1,41 @@
+<%- include('../partials/app-top', { title: 'Trial Balance' }) %>
+
+<div class="page-header">
+  <div><h1>Trial Balance</h1><div class="subtitle">Debits should equal credits for the period</div></div>
+  <a href="/accounting/accounts" class="btn btn-outline-secondary btn-sm no-print">← Back to Accounts</a>
+</div>
+
+<div class="table-card p-3 mb-3">
+  <%- include('../partials/date-filter', { dateRange, baseUrl: '/accounting/trial-balance' }) %>
+</div>
+
+<div class="table-card">
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Account</th><th>Type</th><th class="text-end">Debit</th><th class="text-end">Credit</th></tr></thead>
+    <tbody>
+      <% accounts.forEach(a => { %>
+        <tr>
+          <td class="fw-semibold"><%= a.name %></td>
+          <td class="text-capitalize"><%= a.type %></td>
+          <td class="text-end"><%= Number(a.period_debit) > 0 ? '$'+Number(a.period_debit).toFixed(2) : '—' %></td>
+          <td class="text-end"><%= Number(a.period_credit) > 0 ? '$'+Number(a.period_credit).toFixed(2) : '—' %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+    <tfoot>
+      <tr class="invoice-total-row">
+        <td colspan="2">Totals</td>
+        <td class="text-end">$<%= totalDebit.toFixed(2) %></td>
+        <td class="text-end">$<%= totalCredit.toFixed(2) %></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<% if (Math.abs(totalDebit - totalCredit) > 0.01) { %>
+  <div class="alert alert-warning mt-3 no-print">⚠️ Debits and credits don't match — review recent manual ledger entries.</div>
+<% } else { %>
+  <div class="alert alert-success mt-3 no-print">✓ Books are balanced for this period.</div>
+<% } %>
+
+<%- include('../partials/app-bottom') %>

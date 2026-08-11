@@ -1,0 +1,57 @@
+<%- include('../partials/app-top', { title: title }) %>
+
+<div class="page-header">
+  <div><h1>Bookings</h1><div class="subtitle"><%= bookings.length %> booking(s) &middot; Total $<%= Number(totals.grand_total).toFixed(2) %> &middot; Collected $<%= Number(totals.grand_paid).toFixed(2) %></div></div>
+  <a href="/bookings/new" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> New Booking</a>
+</div>
+
+<%- include('../partials/date-filter', { dateRange, baseUrl: '/bookings' }) %>
+
+<form method="GET" class="row g-2 mb-3 mt-2 no-print">
+  <input type="hidden" name="range" value="<%= dateRange.range %>">
+  <input type="hidden" name="from" value="<%= dateRange.startDate %>">
+  <input type="hidden" name="to" value="<%= dateRange.endDate %>">
+  <div class="col-md-3">
+    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      <option value="reserved" <%= query.status==='reserved'?'selected':'' %>>Reserved</option>
+      <option value="checked_in" <%= query.status==='checked_in'?'selected':'' %>>Checked In</option>
+      <option value="checked_out" <%= query.status==='checked_out'?'selected':'' %>>Checked Out</option>
+      <option value="cancelled" <%= query.status==='cancelled'?'selected':'' %>>Cancelled</option>
+      <option value="no_show" <%= query.status==='no_show'?'selected':'' %>>No-show</option>
+    </select>
+  </div>
+  <div class="col-md-3">
+    <input type="text" name="q" class="form-control form-control-sm" placeholder="Search booking#, guest, room..." value="<%= query.q || '' %>">
+  </div>
+  <div class="col-md-2"><button class="btn btn-sm btn-outline-primary w-100"><i class="bi bi-search"></i> Search</button></div>
+</form>
+
+<div class="table-card">
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Booking #</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th class="text-end">Total</th><th class="text-end">Paid</th><th>Status</th><th class="text-end no-print">Actions</th></tr></thead>
+    <tbody>
+      <% if (bookings.length === 0) { %>
+        <tr><td colspan="10" class="text-center text-muted py-4">No bookings found.</td></tr>
+      <% } %>
+      <% bookings.forEach(b => { %>
+        <tr>
+          <td><a href="/bookings/<%= b.id %>"><%= b.booking_no %></a></td>
+          <td><%= b.guest_name %></td>
+          <td><%= b.room_number %></td>
+          <td><%= new Date(b.check_in_date).toLocaleDateString() %></td>
+          <td><%= new Date(b.check_out_date).toLocaleDateString() %></td>
+          <td><%= b.nights %></td>
+          <td class="text-end">$<%= Number(b.total).toFixed(2) %></td>
+          <td class="text-end">$<%= Number(b.paid_amount).toFixed(2) %></td>
+          <td>
+            <span class="badge bg-<%= b.status==='checked_in'?'primary':b.status==='checked_out'?'success':b.status==='cancelled'||b.status==='no_show'?'secondary':'warning' %> badge-status"><%= b.status.replace('_',' ') %></span>
+          </td>
+          <td class="text-end no-print"><a href="/bookings/<%= b.id %>" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/app-bottom') %>

@@ -1,0 +1,28 @@
+<%- include('../partials/app-top', { title: 'Guests Report' }) %>
+
+<div class="page-header"><h1>Guests Report</h1><div class="subtitle">Guest spend &amp; balances for the selected period</div></div>
+
+<div class="table-card p-3 mb-3">
+  <%- include('../partials/date-filter', { dateRange, baseUrl: '/reports/guests' }) %>
+</div>
+
+<div class="table-card">
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Guest</th><th>Phone</th><th>Nationality</th><th class="text-end">Bookings</th><th class="text-end">Total Spent</th><th class="text-end">Balance Due</th></tr></thead>
+    <tbody>
+      <% if (rows.length === 0) { %><tr><td colspan="6" class="text-center text-muted py-3">No guest activity for this period.</td></tr><% } %>
+      <% rows.forEach(g => { %>
+        <tr>
+          <td><a href="/contacts/<%= g.id %>/statement"><%= g.name %></a></td>
+          <td><%= g.phone || '—' %></td>
+          <td><%= g.nationality || '—' %></td>
+          <td class="text-end"><%= g.total_bookings %></td>
+          <td class="text-end">$<%= Number(g.total_spent).toFixed(2) %></td>
+          <td class="text-end <%= g.balance_due > 0 ? 'text-danger fw-bold' : '' %>">$<%= Number(g.balance_due).toFixed(2) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/app-bottom') %>

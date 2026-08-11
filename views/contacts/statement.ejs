@@ -1,0 +1,94 @@
+<%- include('../partials/app-top', { title: title }) %>
+
+<div class="page-header">
+  <div>
+    <h1><%= contact.name %></h1>
+    <div class="subtitle"><%= contact.company || '' %> &middot; <%= contact.email || '' %> &middot; <%= contact.phone || '' %></div>
+  </div>
+  <div>
+    <a href="/contacts/<%= contact.id %>/edit" class="btn btn-outline-secondary btn-sm no-print"><i class="bi bi-pencil"></i> Edit</a>
+    <button onclick="window.print()" class="btn btn-primary btn-sm no-print"><i class="bi bi-printer"></i> Print Statement</button>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card"><div class="stat-icon bg-primary"><i class="bi bi-wallet2"></i></div>
+      <div><div class="stat-value">$<%= Number(contact.opening_balance).toFixed(2) %></div><div class="stat-label">Opening Balance</div></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card"><div class="stat-icon bg-success"><i class="bi bi-journal-check"></i></div>
+      <div><div class="stat-value"><%= bookings.length + purchases.length %></div><div class="stat-label">Total Bookings / Purchases</div></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card"><div class="stat-icon bg-warning"><i class="bi bi-cash"></i></div>
+      <div><div class="stat-value"><%= payments.length %></div><div class="stat-label">Payments</div></div>
+    </div>
+  </div>
+</div>
+
+<% if (bookings.length > 0) { %>
+<div class="table-card mb-4">
+  <div class="p-3 pb-0"><h6 class="fw-bold">Bookings</h6></div>
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Booking #</th><th>Room</th><th>Check-in</th><th>Check-out</th><th class="text-end">Total</th><th class="text-end">Paid</th><th class="text-end">Balance</th><th>Status</th></tr></thead>
+    <tbody>
+      <% bookings.forEach(b => { %>
+        <tr>
+          <td><a href="/bookings/<%= b.id %>"><%= b.booking_no %></a></td>
+          <td><%= b.room_number %></td>
+          <td><%= new Date(b.check_in_date).toLocaleDateString() %></td>
+          <td><%= new Date(b.check_out_date).toLocaleDateString() %></td>
+          <td class="text-end">$<%= Number(b.total).toFixed(2) %></td>
+          <td class="text-end">$<%= Number(b.paid_amount).toFixed(2) %></td>
+          <td class="text-end">$<%= (Number(b.total)-Number(b.paid_amount)).toFixed(2) %></td>
+          <td><span class="badge bg-<%= b.status==='checked_out'?'success':b.status==='cancelled'||b.status==='no_show'?'secondary':'warning' %> badge-status"><%= b.status.replace('_',' ') %></span></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<% if (purchases.length > 0) { %>
+<div class="table-card mb-4">
+  <div class="p-3 pb-0"><h6 class="fw-bold">Purchases</h6></div>
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Purchase #</th><th>Date</th><th class="text-end">Total</th><th class="text-end">Paid</th><th class="text-end">Balance</th><th>Status</th></tr></thead>
+    <tbody>
+      <% purchases.forEach(p => { %>
+        <tr>
+          <td><a href="/purchases/<%= p.id %>"><%= p.purchase_no %></a></td>
+          <td><%= new Date(p.purchase_date).toLocaleDateString() %></td>
+          <td class="text-end">$<%= Number(p.total).toFixed(2) %></td>
+          <td class="text-end">$<%= Number(p.paid_amount).toFixed(2) %></td>
+          <td class="text-end">$<%= (Number(p.total)-Number(p.paid_amount)).toFixed(2) %></td>
+          <td><span class="badge bg-<%= p.status==='paid'?'success':p.status==='cancelled'?'secondary':'warning' %> badge-status"><%= p.status %></span></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<div class="table-card">
+  <div class="p-3 pb-0"><h6 class="fw-bold">Payment History</h6></div>
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Date</th><th>Method</th><th>Reference</th><th class="text-end">Amount</th></tr></thead>
+    <tbody>
+      <% if (payments.length === 0) { %><tr><td colspan="4" class="text-center text-muted py-3">No payments recorded.</td></tr><% } %>
+      <% payments.forEach(p => { %>
+        <tr>
+          <td><%= new Date(p.payment_date).toLocaleDateString() %></td>
+          <td class="text-capitalize"><%= p.payment_method %></td>
+          <td><%= p.reference_no || '—' %></td>
+          <td class="text-end">$<%= Number(p.amount).toFixed(2) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/app-bottom') %>

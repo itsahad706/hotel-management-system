@@ -1,0 +1,60 @@
+<%- include('../partials/app-top', { title: 'Purchase Report' }) %>
+
+<div class="page-header"><h1>Purchase Report</h1><div class="subtitle">Vendor spending for the selected period</div></div>
+
+<div class="table-card p-3 mb-3">
+  <%- include('../partials/date-filter', { dateRange, baseUrl: '/reports/purchases' }) %>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="stat-card"><div class="stat-icon bg-danger"><i class="bi bi-cart-check"></i></div>
+      <div><div class="stat-value"><%= summary.purchase_count %></div><div class="stat-label">Purchases</div></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card"><div class="stat-icon bg-primary"><i class="bi bi-cash-stack"></i></div>
+      <div><div class="stat-value">$<%= Number(summary.total_purchases).toFixed(2) %></div><div class="stat-label">Total Purchased</div></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card"><div class="stat-icon bg-secondary"><i class="bi bi-wallet2"></i></div>
+      <div><div class="stat-value">$<%= Number(summary.total_paid).toFixed(2) %></div><div class="stat-label">Paid</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="table-card mb-3">
+  <div class="p-3 pb-0"><h6 class="fw-bold">Top Vendors</h6></div>
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Vendor</th><th class="text-end">Purchases</th><th class="text-end">Spent</th></tr></thead>
+    <tbody>
+      <% if (topVendors.length === 0) { %><tr><td colspan="3" class="text-center text-muted py-3">No data.</td></tr><% } %>
+      <% topVendors.forEach(v => { %>
+        <tr><td><%= v.name %></td><td class="text-end"><%= v.purchase_count %></td><td class="text-end">$<%= Number(v.total_spent).toFixed(2) %></td></tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-card">
+  <div class="p-3 pb-0"><h6 class="fw-bold">Purchases in Period</h6></div>
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Purchase #</th><th>Vendor</th><th>Date</th><th class="text-end">Total</th><th class="text-end">Paid</th><th>Status</th></tr></thead>
+    <tbody>
+      <% if (rows.length === 0) { %><tr><td colspan="6" class="text-center text-muted py-3">No purchases for this period.</td></tr><% } %>
+      <% rows.forEach(p => { %>
+        <tr>
+          <td><a href="/purchases/<%= p.id %>"><%= p.purchase_no %></a></td>
+          <td><%= p.vendor_name %></td>
+          <td><%= new Date(p.purchase_date).toLocaleDateString() %></td>
+          <td class="text-end">$<%= Number(p.total).toFixed(2) %></td>
+          <td class="text-end">$<%= Number(p.paid_amount).toFixed(2) %></td>
+          <td><span class="badge bg-<%= p.status==='paid'?'success':'warning' %> badge-status"><%= p.status %></span></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/app-bottom') %>

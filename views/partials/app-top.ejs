@@ -1,0 +1,99 @@
+<%- include('./head', { title: typeof title !== 'undefined' ? title : '' }) %>
+
+<div class="app-wrapper">
+
+  <!-- ── SIDEBAR ─────────────────────────────────────────────── -->
+  <aside class="sidebar no-print">
+    <div class="sidebar-brand">
+      <i class="bi bi-building"></i> <span>Hotel Manager</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/dashboard" class="<%= currentPath && currentPath.startsWith('/dashboard') ? 'active' : '' %>">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+
+      <div class="nav-section">Front Desk</div>
+      <a href="/bookings" class="<%= currentPath && currentPath.startsWith('/bookings') ? 'active' : '' %>">
+        <i class="bi bi-journal-check"></i> Bookings
+      </a>
+      <a href="/bookings/new" class="<%= currentPath === '/bookings/new' ? 'active' : '' %>">
+        <i class="bi bi-calendar-plus"></i> New Booking
+      </a>
+
+      <div class="nav-section">Rooms</div>
+      <a href="/rooms" class="<%= currentPath === '/rooms' ? 'active' : '' %>">
+        <i class="bi bi-door-open"></i> Room Status
+      </a>
+      <a href="/rooms/types" class="<%= currentPath && currentPath.startsWith('/rooms/types') ? 'active' : '' %>">
+        <i class="bi bi-grid-3x3-gap"></i> Room Types
+      </a>
+      <a href="/housekeeping" class="<%= currentPath && currentPath.startsWith('/housekeeping') ? 'active' : '' %>">
+        <i class="bi bi-bucket"></i> Housekeeping
+      </a>
+
+      <div class="nav-section">Guests &amp; Vendors</div>
+      <a href="/contacts?type=guest" class="<%= currentPath && currentPath.startsWith('/contacts') && !(typeof partyType!=='undefined' && partyType==='vendor') ? 'active' : '' %>">
+        <i class="bi bi-people"></i> Guests
+      </a>
+      <a href="/contacts?type=vendor" class="<%= typeof partyType!=='undefined' && partyType==='vendor' ? 'active' : '' %>">
+        <i class="bi bi-truck"></i> Vendors
+      </a>
+
+      <div class="nav-section">Finance</div>
+      <a href="/payments" class="<%= currentPath && currentPath.startsWith('/payments') ? 'active' : '' %>">
+        <i class="bi bi-cash-coin"></i> Payments
+      </a>
+      <a href="/purchases" class="<%= currentPath && currentPath.startsWith('/purchases') ? 'active' : '' %>">
+        <i class="bi bi-cart-check"></i> Purchases
+      </a>
+      <a href="/expenses" class="<%= currentPath && currentPath.startsWith('/expenses') ? 'active' : '' %>">
+        <i class="bi bi-wallet2"></i> Expenses
+      </a>
+      <a href="/accounting/accounts" class="<%= currentPath && currentPath.startsWith('/accounting') ? 'active' : '' %>">
+        <i class="bi bi-journal-text"></i> Chart of Accounts
+      </a>
+      <a href="/reports" class="<%= currentPath && currentPath.startsWith('/reports') ? 'active' : '' %>">
+        <i class="bi bi-graph-up"></i> Reports
+      </a>
+
+      <% if (currentUser && currentUser.role === 'admin') { %>
+        <div class="nav-section">Administration</div>
+        <a href="/users" class="<%= currentPath && currentPath.startsWith('/users') ? 'active' : '' %>">
+          <i class="bi bi-person-badge"></i> Users
+        </a>
+        <a href="/settings" class="<%= currentPath && currentPath.startsWith('/settings') ? 'active' : '' %>">
+          <i class="bi bi-gear"></i> Settings
+        </a>
+      <% } %>
+    </nav>
+  </aside>
+
+  <!-- ── MAIN AREA ─────────────────────────────────────────────── -->
+  <div class="main-area">
+    <header class="topbar no-print">
+      <button class="sidebar-toggle d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+      <div class="topbar-spacer"></div>
+      <div class="dropdown">
+        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle"></i>
+          <%= currentUser ? currentUser.name : 'Guest' %>
+          <span class="badge bg-secondary text-uppercase ms-1"><%= currentUser ? currentUser.role.replace('_',' ') : '' %></span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="/auth/change-password"><i class="bi bi-key me-2"></i>Change Password</a></li>
+          <% if (currentUser && currentUser.role === 'admin') { %>
+            <li><a class="dropdown-item" href="/settings"><i class="bi bi-gear me-2"></i>Settings</a></li>
+          <% } %>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form action="/auth/logout?_method=DELETE" method="POST">
+              <%- include('./csrf') %>
+              <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </header>
+
+    <main class="content">
+      <%- include('./alerts') %>

@@ -1,0 +1,81 @@
+<%- include('../partials/app-top', { title: 'Record Payment' }) %>
+
+<div class="page-header"><h1>Record Payment</h1></div>
+
+<div class="form-card" style="max-width:600px">
+  <form method="POST" action="/payments">
+    <%- include('../partials/csrf') %>
+    <% if (booking) { %>
+      <input type="hidden" name="reference_id" value="<%= booking.id %>">
+      <input type="hidden" name="contact_id" value="<%= booking.guest_id %>">
+      <input type="hidden" name="payment_type" value="booking">
+      <div class="alert alert-info">
+        Paying against <strong><%= booking.booking_no %></strong> — <%= booking.guest_name %><br>
+        Total: $<%= Number(booking.total).toFixed(2) %> &nbsp;|&nbsp; Already Paid: $<%= Number(booking.paid_amount).toFixed(2) %>
+        &nbsp;|&nbsp; <strong>Balance Due: $<%= (Number(booking.total)-Number(booking.paid_amount)).toFixed(2) %></strong>
+      </div>
+    <% } else if (purchase) { %>
+      <input type="hidden" name="reference_id" value="<%= purchase.id %>">
+      <input type="hidden" name="contact_id" value="<%= purchase.vendor_id %>">
+      <input type="hidden" name="payment_type" value="purchase">
+      <div class="alert alert-info">
+        Paying against <strong><%= purchase.purchase_no %></strong> — <%= purchase.vendor_name %><br>
+        Total: $<%= Number(purchase.total).toFixed(2) %> &nbsp;|&nbsp; Already Paid: $<%= Number(purchase.paid_amount).toFixed(2) %>
+        &nbsp;|&nbsp; <strong>Balance Due: $<%= (Number(purchase.total)-Number(purchase.paid_amount)).toFixed(2) %></strong>
+      </div>
+    <% } else { %>
+      <div class="mb-3">
+        <label class="form-label">Type</label>
+        <select class="form-select" name="payment_type" required>
+          <option value="booking">Received from Guest</option>
+          <option value="purchase">Paid to Vendor</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Contact</label>
+        <select class="form-select" name="contact_id" required>
+          <option value="">— Select —</option>
+          <% contacts.forEach(c => { %>
+            <option value="<%= c.id %>"><%= c.name %></option>
+          <% }) %>
+        </select>
+      </div>
+    <% } %>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Amount *</label>
+        <input type="number" step="0.01" min="0.01" class="form-control" name="amount"
+               value="<%= booking ? (Number(booking.total)-Number(booking.paid_amount)).toFixed(2) : purchase ? (Number(purchase.total)-Number(purchase.paid_amount)).toFixed(2) : '' %>" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Payment Date *</label>
+        <input type="date" class="form-control" name="payment_date" value="<%= new Date().toISOString().slice(0,10) %>" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Method</label>
+        <select class="form-select" name="payment_method">
+          <option value="cash">Cash</option>
+          <option value="bank">Bank Transfer</option>
+          <option value="card">Card</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Reference No.</label>
+        <input type="text" class="form-control" name="reference_no" placeholder="Cheque #, transaction ID...">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Notes</label>
+        <textarea class="form-control" name="notes"></textarea>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <button type="submit" class="btn btn-primary">Save Payment</button>
+      <a href="<%= booking ? '/bookings/'+booking.id : purchase ? '/purchases/'+purchase.id : '/payments' %>" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/app-bottom') %>

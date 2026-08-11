@@ -1,0 +1,50 @@
+<%- include('../partials/app-top', { title: title }) %>
+
+<div class="page-header"><h1><%= title %></h1></div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="form-card">
+      <form method="POST" action="<%= isEdit ? '/rooms/'+room.id+'?_method=PUT' : '/rooms' %>">
+        <%- include('../partials/csrf') %>
+        <div class="mb-3">
+          <label class="form-label">Room Number *</label>
+          <input class="form-control" name="room_number" value="<%= room.room_number || '' %>" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Room Type *</label>
+          <select class="form-select" name="room_type_id" required>
+            <option value="">— Select —</option>
+            <% roomTypes.forEach(rt => { %>
+              <option value="<%= rt.id %>" <%= room.room_type_id===rt.id ? 'selected' : '' %>><%= rt.name %> ($<%= Number(rt.base_rate).toFixed(2) %>/night)</option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Floor</label>
+          <input class="form-control" name="floor" value="<%= room.floor || '' %>">
+        </div>
+        <% if (isEdit) { %>
+        <div class="mb-3">
+          <label class="form-label">Status</label>
+          <select class="form-select" name="status">
+            <option value="available" <%= room.status==='available'?'selected':'' %>>Available</option>
+            <option value="occupied" <%= room.status==='occupied'?'selected':'' %>>Occupied</option>
+            <option value="dirty" <%= room.status==='dirty'?'selected':'' %>>Dirty</option>
+            <option value="maintenance" <%= room.status==='maintenance'?'selected':'' %>>Maintenance</option>
+            <option value="out_of_order" <%= room.status==='out_of_order'?'selected':'' %>>Out of Order</option>
+          </select>
+        </div>
+        <% } %>
+        <div class="mb-3">
+          <label class="form-label">Notes</label>
+          <textarea class="form-control" name="notes" rows="3"><%= room.notes || '' %></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary"><%= isEdit ? 'Save Changes' : 'Add Room' %></button>
+        <a href="/rooms" class="btn btn-outline-secondary">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/app-bottom') %>

@@ -1,0 +1,53 @@
+<%- include('../partials/app-top', { title: 'Payments' }) %>
+
+<div class="page-header">
+  <div><h1>Payments</h1><div class="subtitle"><%= payments.length %> payment(s)</div></div>
+  <a href="/payments/new" class="btn btn-primary btn-sm no-print"><i class="bi bi-plus-lg"></i> Record Payment</a>
+</div>
+
+<div class="table-card p-3 mb-3">
+  <%- include('../partials/date-filter', { dateRange, baseUrl: '/payments' }) %>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="stat-card"><div class="stat-icon bg-success"><i class="bi bi-arrow-down-circle"></i></div>
+      <div><div class="stat-value">$<%= Number(totals.received).toFixed(2) %></div><div class="stat-label">Received (from guests)</div></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="stat-card"><div class="stat-icon bg-danger"><i class="bi bi-arrow-up-circle"></i></div>
+      <div><div class="stat-value">$<%= Number(totals.paid).toFixed(2) %></div><div class="stat-label">Paid (to vendors)</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="table-card">
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Date</th><th>Type</th><th>Contact</th><th>Reference Record</th><th>Method</th><th>Reference #</th><th class="text-end">Amount</th></tr></thead>
+    <tbody>
+      <% if (payments.length === 0) { %>
+        <tr><td colspan="7" class="text-center text-muted py-4">No payments recorded for this period.</td></tr>
+      <% } %>
+      <% payments.forEach(p => { %>
+        <tr>
+          <td><%= new Date(p.payment_date).toLocaleDateString() %></td>
+          <td><span class="badge bg-<%= p.payment_type==='booking'?'success':'danger' %> text-capitalize"><%= p.payment_type==='booking'?'Received':'Paid' %></span></td>
+          <td><%= p.contact_name %></td>
+          <td>
+            <% if (p.payment_type === 'booking' && p.booking_no) { %>
+              <a href="/bookings/<%= p.reference_id %>"><%= p.booking_no %></a>
+            <% } else if (p.payment_type === 'purchase' && p.purchase_no) { %>
+              <a href="/purchases/<%= p.reference_id %>"><%= p.purchase_no %></a>
+            <% } else { %>—<% } %>
+          </td>
+          <td class="text-capitalize"><%= p.payment_method %></td>
+          <td><%= p.reference_no || '—' %></td>
+          <td class="text-end fw-semibold">$<%= Number(p.amount).toFixed(2) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/app-bottom') %>

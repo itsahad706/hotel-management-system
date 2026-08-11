@@ -1,0 +1,68 @@
+<%- include('../partials/app-top', { title: 'Revenue Report' }) %>
+
+<div class="page-header"><h1>Revenue Report</h1><div class="subtitle">Room + other revenue for the selected period</div></div>
+
+<div class="table-card p-3 mb-3">
+  <%- include('../partials/date-filter', { dateRange, baseUrl: '/reports/revenue' }) %>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3 col-sm-6">
+    <div class="stat-card"><div class="stat-icon bg-primary"><i class="bi bi-cash-stack"></i></div>
+      <div><div class="stat-value">$<%= Number(summary.total_revenue).toFixed(2) %></div><div class="stat-label">Total Revenue</div></div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="stat-card"><div class="stat-icon bg-success"><i class="bi bi-door-open"></i></div>
+      <div><div class="stat-value">$<%= Number(summary.room_revenue).toFixed(2) %></div><div class="stat-label">Room Revenue</div></div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="stat-card"><div class="stat-icon bg-info"><i class="bi bi-cup-hot"></i></div>
+      <div><div class="stat-value">$<%= Number(summary.other_revenue).toFixed(2) %></div><div class="stat-label">Other Revenue (charges)</div></div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="stat-card"><div class="stat-icon bg-secondary"><i class="bi bi-wallet2"></i></div>
+      <div><div class="stat-value">$<%= Number(summary.total_collected).toFixed(2) %></div><div class="stat-label">Collected</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="table-card p-3">
+      <h6 class="fw-bold mb-3">Revenue by Day</h6>
+      <canvas id="revenueChart" height="110"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="table-card">
+      <div class="p-3 pb-0"><h6 class="fw-bold">Top Guests</h6></div>
+      <table class="table erp-table mb-0">
+        <thead><tr><th>Guest</th><th class="text-end">Bookings</th><th class="text-end">Spent</th></tr></thead>
+        <tbody>
+          <% if (topGuests.length === 0) { %><tr><td colspan="3" class="text-center text-muted py-3">No data.</td></tr><% } %>
+          <% topGuests.forEach(g => { %>
+            <tr><td><%= g.name %></td><td class="text-end"><%= g.booking_count %></td><td class="text-end">$<%= Number(g.total_spent).toFixed(2) %></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const trendData = <%- JSON.stringify(byDay) %>;
+  new Chart(document.getElementById('revenueChart'), {
+    type: 'bar',
+    data: {
+      labels: trendData.map(d => d.d),
+      datasets: [{ label: 'Revenue', data: trendData.map(d => d.total), backgroundColor: '#0f766e' }]
+    },
+    options: { plugins: { legend: { display: false } } }
+  });
+</script>
+
+<%- include('../partials/app-bottom') %>

@@ -1,0 +1,117 @@
+<%- include('../partials/app-top', { title: title }) %>
+
+<div class="page-header">
+  <div><h1>Room Status</h1><div class="subtitle"><%= counts.total %> room(s) total</div></div>
+  <a href="/rooms/new" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> New Room</a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#16a34a"><i class="bi bi-door-open"></i></div>
+      <div><div class="stat-value"><%= counts.available || 0 %></div><div class="stat-label">Available</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#dc2626"><i class="bi bi-person-fill"></i></div>
+      <div><div class="stat-value"><%= counts.occupied || 0 %></div><div class="stat-label">Occupied</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#d97706"><i class="bi bi-bucket"></i></div>
+      <div><div class="stat-value"><%= counts.dirty || 0 %></div><div class="stat-label">Dirty</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#6366f1"><i class="bi bi-tools"></i></div>
+      <div><div class="stat-value"><%= counts.maintenance || 0 %></div><div class="stat-label">Maintenance</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#4b5563"><i class="bi bi-x-octagon"></i></div>
+      <div><div class="stat-value"><%= counts.out_of_order || 0 %></div><div class="stat-label">Out of Order</div></div>
+    </div>
+  </div>
+</div>
+
+<form method="GET" class="row g-2 mb-3 no-print align-items-center">
+  <div class="col-auto">
+    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      <option value="available" <%= statusFilter==='available'?'selected':'' %>>Available</option>
+      <option value="occupied" <%= statusFilter==='occupied'?'selected':'' %>>Occupied</option>
+      <option value="dirty" <%= statusFilter==='dirty'?'selected':'' %>>Dirty</option>
+      <option value="maintenance" <%= statusFilter==='maintenance'?'selected':'' %>>Maintenance</option>
+      <option value="out_of_order" <%= statusFilter==='out_of_order'?'selected':'' %>>Out of Order</option>
+    </select>
+  </div>
+</form>
+
+<div class="room-grid mb-4">
+  <% rooms.forEach(r => { %>
+    <div class="room-card status-<%= r.status %>">
+      <div>
+        <div class="room-number"><%= r.room_number %></div>
+        <div class="room-type"><%= r.room_type_name %></div>
+      </div>
+      <div class="d-flex justify-content-between align-items-end">
+        <span class="room-status-label"><%= r.status.replace('_',' ') %></span>
+        <div class="dropdown no-print">
+          <button class="room-menu-btn" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/rooms/<%= r.id %>/edit">Edit Room</a></li>
+            <li><h6 class="dropdown-header">Set Status</h6></li>
+            <% ['available','occupied','dirty','maintenance','out_of_order'].forEach(s => { %>
+              <li>
+                <form action="/rooms/<%= r.id %>/status" method="POST">
+                  <%- include('../partials/csrf') %>
+                  <input type="hidden" name="status" value="<%= s %>">
+                  <button type="submit" class="dropdown-item <%= r.status===s?'active':'' %>"><%= s.replace('_',' ') %></button>
+                </form>
+              </li>
+            <% }) %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<div class="room-legend mb-3">
+  <span><span class="swatch" style="background:#16a34a"></span>Available</span>
+  <span><span class="swatch" style="background:#dc2626"></span>Occupied</span>
+  <span><span class="swatch" style="background:#d97706"></span>Dirty</span>
+  <span><span class="swatch" style="background:#6366f1"></span>Maintenance</span>
+  <span><span class="swatch" style="background:#4b5563"></span>Out of Order</span>
+</div>
+
+<div class="table-card">
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Room</th><th>Type</th><th>Floor</th><th class="text-end">Base Rate</th><th>Status</th><th>Notes</th><th class="text-end no-print">Actions</th></tr></thead>
+    <tbody>
+      <% rooms.forEach(r => { %>
+        <tr>
+          <td class="fw-semibold"><%= r.room_number %></td>
+          <td><%= r.room_type_name %></td>
+          <td><%= r.floor || '—' %></td>
+          <td class="text-end">$<%= Number(r.base_rate).toFixed(2) %></td>
+          <td><span class="badge bg-<%= r.status==='available'?'success':r.status==='occupied'?'danger':r.status==='dirty'?'warning':r.status==='maintenance'?'info':'secondary' %> badge-status"><%= r.status.replace('_',' ') %></span></td>
+          <td class="text-muted small"><%= r.notes || '—' %></td>
+          <td class="text-end no-print">
+            <a href="/rooms/<%= r.id %>/edit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+            <form action="/rooms/<%= r.id %>?_method=DELETE" method="POST" class="d-inline" data-confirm="Delete this room?">
+              <%- include('../partials/csrf') %>
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/app-bottom') %>

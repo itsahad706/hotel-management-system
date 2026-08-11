@@ -1,0 +1,72 @@
+<%- include('../partials/app-top', { title: 'Occupancy Report' }) %>
+
+<div class="page-header"><h1>Occupancy Report</h1><div class="subtitle">Room-nights sold vs available, by room type</div></div>
+
+<div class="table-card p-3 mb-3">
+  <%- include('../partials/date-filter', { dateRange, baseUrl: '/reports/occupancy' }) %>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3 col-sm-6">
+    <div class="stat-card"><div class="stat-icon bg-success"><i class="bi bi-percent"></i></div>
+      <div><div class="stat-value"><%= occupancyRate.toFixed(1) %>%</div><div class="stat-label">Occupancy Rate</div></div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="stat-card"><div class="stat-icon bg-primary"><i class="bi bi-journal-check"></i></div>
+      <div><div class="stat-value"><%= summary.booking_count %></div><div class="stat-label">Bookings</div></div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="stat-card"><div class="stat-icon bg-info"><i class="bi bi-moon-stars"></i></div>
+      <div><div class="stat-value"><%= summary.room_nights_sold %></div><div class="stat-label">Room-Nights Sold</div></div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="stat-card"><div class="stat-icon bg-secondary"><i class="bi bi-door-closed"></i></div>
+      <div><div class="stat-value"><%= roomTotal.cnt %></div><div class="stat-label">Rooms in Service</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="table-card mb-3">
+  <div class="p-3 pb-0"><h6 class="fw-bold">By Room Type</h6></div>
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Room Type</th><th class="text-end">Bookings</th><th class="text-end">Room-Nights</th><th class="text-end">Revenue</th></tr></thead>
+    <tbody>
+      <% if (byRoomType.length === 0) { %><tr><td colspan="4" class="text-center text-muted py-3">No data for this period.</td></tr><% } %>
+      <% byRoomType.forEach(rt => { %>
+        <tr>
+          <td class="fw-semibold"><%= rt.name %></td>
+          <td class="text-end"><%= rt.bookings %></td>
+          <td class="text-end"><%= rt.nights %></td>
+          <td class="text-end">$<%= Number(rt.revenue).toFixed(2) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-card">
+  <div class="p-3 pb-0"><h6 class="fw-bold">Bookings in Period</h6></div>
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Booking #</th><th>Guest</th><th>Room</th><th>Room Type</th><th>Check-in</th><th>Check-out</th><th class="text-end">Nights</th><th>Status</th></tr></thead>
+    <tbody>
+      <% if (rows.length === 0) { %><tr><td colspan="8" class="text-center text-muted py-3">No bookings for this period.</td></tr><% } %>
+      <% rows.forEach(b => { %>
+        <tr>
+          <td><a href="/bookings/<%= b.id %>"><%= b.booking_no %></a></td>
+          <td><%= b.guest_name %></td>
+          <td><%= b.room_number %></td>
+          <td><%= b.room_type_name %></td>
+          <td><%= new Date(b.check_in_date).toLocaleDateString() %></td>
+          <td><%= new Date(b.check_out_date).toLocaleDateString() %></td>
+          <td class="text-end"><%= b.nights %></td>
+          <td><span class="badge bg-<%= b.status==='checked_in'?'primary':b.status==='checked_out'?'success':'warning' %> badge-status"><%= b.status.replace('_',' ') %></span></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/app-bottom') %>

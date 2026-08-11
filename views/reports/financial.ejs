@@ -1,0 +1,31 @@
+<%- include('../partials/app-top', { title: 'Financial Summary' }) %>
+
+<div class="page-header"><div><h1>Financial Summary</h1><div class="subtitle">Simplified profit &amp; loss overview</div></div></div>
+
+<div class="table-card p-3 mb-3">
+  <%- include('../partials/date-filter', { dateRange, baseUrl: '/reports/financial' }) %>
+</div>
+
+<div class="table-card p-4 mb-4" style="max-width:600px">
+  <table class="table mb-0">
+    <tr><td>Total Room &amp; Guest Revenue</td><td class="text-end fw-semibold text-success">$<%= Number(revenue.total).toFixed(2) %></td></tr>
+    <tr><td>Vendor Purchases (supplies)</td><td class="text-end text-danger">-$<%= Number(purchases.total).toFixed(2) %></td></tr>
+    <tr><td>Operating Expenses</td><td class="text-end text-danger">-$<%= Number(expenses.total).toFixed(2) %></td></tr>
+    <tr class="invoice-total-row" style="font-size:1.1rem">
+      <td>Net Profit</td>
+      <td class="text-end <%= netProfit >= 0 ? 'text-success' : 'text-danger' %>">$<%= netProfit.toFixed(2) %></td>
+    </tr>
+  </table>
+</div>
+
+<div class="table-card p-3" style="max-width:600px">
+  <h6 class="fw-bold mb-2">Expense Breakdown</h6>
+  <table class="table table-sm mb-0">
+    <% if (expenseBreakdown.length === 0) { %><tr><td class="text-muted text-center py-2">No expenses in this period.</td></tr><% } %>
+    <% expenseBreakdown.forEach(e => { %>
+      <tr><td><%= e.category %></td><td class="text-end">$<%= Number(e.total).toFixed(2) %></td></tr>
+    <% }) %>
+  </table>
+</div>
+
+<%- include('../partials/app-bottom') %>

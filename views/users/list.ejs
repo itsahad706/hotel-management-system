@@ -1,0 +1,38 @@
+<%- include('../partials/app-top', { title: 'Users' }) %>
+
+<div class="page-header">
+  <div><h1>Users</h1><div class="subtitle">Manage team access &amp; roles</div></div>
+  <div class="d-flex gap-2">
+    <a href="/users/activity/log" class="btn btn-outline-secondary btn-sm"><i class="bi bi-clock-history"></i> Activity Log</a>
+    <a href="/users/new" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> New User</a>
+  </div>
+</div>
+
+<div class="table-card">
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      <% users.forEach(u => { %>
+        <tr>
+          <td class="fw-semibold"><%= u.name %></td>
+          <td><%= u.username %></td>
+          <td><%= u.email %></td>
+          <td><span class="badge bg-primary text-uppercase"><%= u.role %></span></td>
+          <td><span class="badge bg-<%= u.status==='active'?'success':'secondary' %>"><%= u.status %></span></td>
+          <td class="small text-muted"><%= u.last_login ? new Date(u.last_login).toLocaleString() : 'Never' %></td>
+          <td class="text-end">
+            <a href="/users/<%= u.id %>/edit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+            <% if (u.id !== currentUser.id) { %>
+              <form action="/users/<%= u.id %>?_method=DELETE" method="POST" class="d-inline" data-confirm="Delete this user?">
+                <%- include('../partials/csrf') %>
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/app-bottom') %>

@@ -1,0 +1,90 @@
+<%- include('../partials/app-top', { title: title }) %>
+
+<div class="page-header">
+  <div><h1>Room Types</h1><div class="subtitle"><%= roomTypes.length %> type(s)</div></div>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="table-card mb-3">
+      <table class="table erp-table mb-0">
+        <thead><tr><th>Name</th><th>Description</th><th class="text-end">Base Rate</th><th>Capacity</th><th>Rooms</th><th>Status</th><th class="text-end no-print">Actions</th></tr></thead>
+        <tbody>
+          <% if (roomTypes.length === 0) { %>
+            <tr><td colspan="7" class="text-center text-muted py-4">No room types yet.</td></tr>
+          <% } %>
+          <% roomTypes.forEach(rt => { %>
+            <tr>
+              <td class="fw-semibold"><%= rt.name %></td>
+              <td class="text-muted small"><%= rt.description || '—' %></td>
+              <td class="text-end">$<%= Number(rt.base_rate).toFixed(2) %></td>
+              <td><%= rt.capacity %></td>
+              <td><%= rt.room_count %></td>
+              <td><span class="badge bg-<%= rt.status==='active'?'success':'secondary' %> badge-status"><%= rt.status %></span></td>
+              <td class="text-end no-print">
+                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#edit-<%= rt.id %>"><i class="bi bi-pencil"></i></button>
+                <form action="/rooms/types/<%= rt.id %>?_method=DELETE" method="POST" class="d-inline" data-confirm="Delete this room type?">
+                  <%- include('../partials/csrf') %>
+                  <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+            <tr class="collapse" id="edit-<%= rt.id %>">
+              <td colspan="7" class="bg-light">
+                <form method="POST" action="/rooms/types/<%= rt.id %>?_method=PUT" class="row g-2 p-2">
+                  <%- include('../partials/csrf') %>
+                  <div class="col-md-3"><input class="form-control form-control-sm" name="name" value="<%= rt.name %>" required></div>
+                  <div class="col-md-3"><input class="form-control form-control-sm" name="description" value="<%= rt.description || '' %>" placeholder="Description"></div>
+                  <div class="col-md-2"><input type="number" step="0.01" class="form-control form-control-sm" name="base_rate" value="<%= rt.base_rate %>" required></div>
+                  <div class="col-md-1"><input type="number" class="form-control form-control-sm" name="capacity" value="<%= rt.capacity %>"></div>
+                  <div class="col-md-2"><input class="form-control form-control-sm" name="amenities" value="<%= rt.amenities || '' %>" placeholder="Amenities"></div>
+                  <div class="col-md-1">
+                    <select class="form-select form-select-sm" name="status">
+                      <option value="active" <%= rt.status==='active'?'selected':'' %>>Active</option>
+                      <option value="inactive" <%= rt.status==='inactive'?'selected':'' %>>Inactive</option>
+                    </select>
+                  </div>
+                  <div class="col-12"><button class="btn btn-sm btn-primary">Save</button></div>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="form-card">
+      <h6 class="fw-bold mb-3">Add Room Type</h6>
+      <form method="POST" action="/rooms/types">
+        <%- include('../partials/csrf') %>
+        <div class="mb-2">
+          <label class="form-label">Name *</label>
+          <input class="form-control" name="name" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Description</label>
+          <input class="form-control" name="description">
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label">Base Rate *</label>
+            <input type="number" step="0.01" min="0" class="form-control" name="base_rate" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Capacity</label>
+            <input type="number" min="1" class="form-control" name="capacity" value="2">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Amenities</label>
+          <input class="form-control" name="amenities" placeholder="Wi-Fi, TV, AC">
+        </div>
+        <button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> Add Room Type</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/app-bottom') %>

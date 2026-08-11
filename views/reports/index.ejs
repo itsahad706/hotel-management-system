@@ -1,0 +1,50 @@
+<%- include('../partials/app-top', { title: 'Reports' }) %>
+
+<div class="page-header"><h1>Reports</h1><div class="subtitle">All reports support day / week / month / year / custom date filters and printing</div></div>
+
+<div class="row g-3">
+  <div class="col-md-4 col-sm-6">
+    <a href="/reports/occupancy" class="text-decoration-none">
+      <div class="stat-card"><div class="stat-icon bg-success"><i class="bi bi-door-open"></i></div>
+        <div><div class="fw-bold">Occupancy Report</div><div class="stat-label">Occupancy rate &amp; room-type breakdown</div></div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4 col-sm-6">
+    <a href="/reports/revenue" class="text-decoration-none">
+      <div class="stat-card"><div class="stat-icon bg-primary"><i class="bi bi-graph-up"></i></div>
+        <div><div class="fw-bold">Revenue Report</div><div class="stat-label">Room + other revenue, top guests</div></div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4 col-sm-6">
+    <a href="/reports/guests" class="text-decoration-none">
+      <div class="stat-card"><div class="stat-icon bg-info"><i class="bi bi-people"></i></div>
+        <div><div class="fw-bold">Guests Report</div><div class="stat-label">Guest spend &amp; balances</div></div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4 col-sm-6">
+    <a href="/reports/purchases" class="text-decoration-none">
+      <div class="stat-card"><div class="stat-icon bg-danger"><i class="bi bi-cart-check"></i></div>
+        <div><div class="fw-bold">Purchase Report</div><div class="stat-label">Spending &amp; top vendors</div></div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4 col-sm-6">
+    <a href="/reports/financial" class="text-decoration-none">
+      <div class="stat-card"><div class="stat-icon bg-warning"><i class="bi bi-cash-coin"></i></div>
+        <div><div class="fw-bold">Financial Summary</div><div class="stat-label">Profit &amp; loss overview</div></div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4 col-sm-6">
+    <a href="/accounting/trial-balance" class="text-decoration-none">
+      <div class="stat-card"><div class="stat-icon bg-secondary"><i class="bi bi-clipboard-data"></i></div>
+        <div><div class="fw-bold">Trial Balance</div><div class="stat-label">Debits vs credits</div></div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<%- include('../partials/app-bottom') %>

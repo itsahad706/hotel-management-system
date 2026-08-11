@@ -1,0 +1,25 @@
+/* ── public/css/print.css ─────────────────────────────────────────
+   Loaded only when printing (media="print" in head.ejs).
+   Strips away all app-chrome so reports/invoices print cleanly. */
+
+@media print {
+  .no-print, .sidebar, .topbar, .page-footer, .sidebar-toggle,
+  .btn, .dropdown, form.date-filter button { display: none !important; }
+
+  .main-area { display: block !important; }
+  .content { padding: 0 !important; }
+  body { background: #fff !important; }
+
+  .invoice-box, .table-card, .card {
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  a { color: inherit !important; text-decoration: none !important; }
+
+  table { width: 100% !important; }
+
+  .print-only { display: block !important; }
+}
+
+.print-only { display: none; }

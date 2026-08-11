@@ -1,0 +1,45 @@
+<%- include('../partials/app-top', { title: title }) %>
+
+<div class="page-header">
+  <div><h1><%= title %></h1><div class="subtitle"><%= contacts.length %> record(s)</div></div>
+  <a href="/contacts/new?type=<%= partyType %>" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> New <%= partyType==='guest'?'Guest':'Vendor' %></a>
+</div>
+
+<form method="GET" class="row g-2 mb-3 no-print">
+  <input type="hidden" name="type" value="<%= partyType %>">
+  <div class="col-md-4">
+    <input type="text" name="q" class="form-control form-control-sm" placeholder="Search name, company, email, phone..." value="<%= query.q || '' %>">
+  </div>
+  <div class="col-md-2"><button class="btn btn-sm btn-outline-primary w-100"><i class="bi bi-search"></i> Search</button></div>
+</form>
+
+<div class="table-card">
+  <table class="table erp-table mb-0">
+    <thead><tr><th>Name</th><th><%= partyType==='guest' ? 'ID / Passport' : 'Company' %></th><th>Phone</th><th>Email</th><th class="text-end">Balance Due</th><th>Status</th><th class="text-end no-print">Actions</th></tr></thead>
+    <tbody>
+      <% if (contacts.length === 0) { %>
+        <tr><td colspan="7" class="text-center text-muted py-4">No records found.</td></tr>
+      <% } %>
+      <% contacts.forEach(c => { %>
+        <tr>
+          <td class="fw-semibold"><a href="/contacts/<%= c.id %>/statement"><%= c.name %></a></td>
+          <td><%= (partyType==='guest' ? c.id_number : c.company) || '—' %></td>
+          <td><%= c.phone || '—' %></td>
+          <td><%= c.email || '—' %></td>
+          <td class="text-end <%= c.balance_due > 0 ? 'text-danger fw-bold' : '' %>">$<%= Number(c.balance_due).toFixed(2) %></td>
+          <td><span class="badge bg-<%= c.status==='active'?'success':'secondary' %> badge-status"><%= c.status %></span></td>
+          <td class="text-end no-print">
+            <a href="/contacts/<%= c.id %>/statement" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-text"></i></a>
+            <a href="/contacts/<%= c.id %>/edit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+            <form action="/contacts/<%= c.id %>?_method=DELETE" method="POST" class="d-inline" data-confirm="Delete this record?">
+              <%- include('../partials/csrf') %>
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/app-bottom') %>

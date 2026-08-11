@@ -1,0 +1,25 @@
+<!-- ── Reusable date range filter ──────────────────────────────────
+     Include with: include partials/date-filter passing { dateRange, baseUrl: '/reports/revenue', extraParams: '' }
+     dateRange = { range, startDate, endDate, label } from utils/helpers.resolveDateRange
+-->
+<form class="date-filter no-print" method="GET" action="<%= baseUrl %>">
+  <% if (typeof extraParams !== 'undefined' && extraParams) { %>
+    <%- extraParams %>
+  <% } %>
+  <div class="btn-group btn-group-sm" role="group">
+    <a class="btn btn-outline-primary <%= dateRange.range === 'today' ? 'active' : '' %>" href="<%= baseUrl %>?range=today<%= typeof extraQS !== 'undefined' ? extraQS : '' %>">Today</a>
+    <a class="btn btn-outline-primary <%= dateRange.range === 'week' ? 'active' : '' %>" href="<%= baseUrl %>?range=week<%= typeof extraQS !== 'undefined' ? extraQS : '' %>">This Week</a>
+    <a class="btn btn-outline-primary <%= dateRange.range === 'month' ? 'active' : '' %>" href="<%= baseUrl %>?range=month<%= typeof extraQS !== 'undefined' ? extraQS : '' %>">This Month</a>
+    <a class="btn btn-outline-primary <%= dateRange.range === 'year' ? 'active' : '' %>" href="<%= baseUrl %>?range=year<%= typeof extraQS !== 'undefined' ? extraQS : '' %>">This Year</a>
+    <a class="btn btn-outline-primary <%= dateRange.range === 'all' ? 'active' : '' %>" href="<%= baseUrl %>?range=all<%= typeof extraQS !== 'undefined' ? extraQS : '' %>">All Time</a>
+  </div>
+
+  <div class="d-flex align-items-center gap-2 ms-2">
+    <input type="date" name="from" value="<%= dateRange.startDate %>" class="form-control form-control-sm" style="width:150px">
+    <span>to</span>
+    <input type="date" name="to" value="<%= dateRange.endDate %>" class="form-control form-control-sm" style="width:150px">
+    <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-funnel"></i> Apply</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+  </div>
+</form>
+<p class="text-muted small mt-1 no-print">Showing: <strong><%= dateRange.label %></strong> (<%= dateRange.startDate %> to <%= dateRange.endDate %>)</p>

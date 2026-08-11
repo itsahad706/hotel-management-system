@@ -1,0 +1,193 @@
+<%- include('../partials/app-top', { title: 'Dashboard' }) %>
+
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <div class="subtitle">Welcome back, <%= currentUser.name %>. Here's today's snapshot.</div>
+  </div>
+  <div>
+    <a href="/bookings/new" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> New Booking</a>
+    <a href="/rooms" class="btn btn-outline-primary btn-sm"><i class="bi bi-door-open"></i> Room Status</a>
+  </div>
+</div>
+
+<!-- ── STAT CARDS ─────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-sm-6">
+    <div class="stat-card">
+      <div class="stat-icon bg-success"><i class="bi bi-door-open"></i></div>
+      <div>
+        <div class="stat-value"><%= occupancyRate.toFixed(0) %>%</div>
+        <div class="stat-label">Occupancy (<%= roomCounts.occupied || 0 %> / <%= roomCounts.total || 0 %> rooms)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="stat-card">
+      <div class="stat-icon bg-primary"><i class="bi bi-box-arrow-in-right"></i></div>
+      <div>
+        <div class="stat-value"><%= arrivalsToday.cnt %></div>
+        <div class="stat-label">Arrivals Today</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="stat-card">
+      <div class="stat-icon bg-warning"><i class="bi bi-box-arrow-right"></i></div>
+      <div>
+        <div class="stat-value"><%= departuresToday.cnt %></div>
+        <div class="stat-label">Departures Today</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="stat-card">
+      <div class="stat-icon bg-danger"><i class="bi bi-hourglass-split"></i></div>
+      <div>
+        <div class="stat-value">$<%= Number(receivable.total).toLocaleString(undefined,{minimumFractionDigits:2}) %></div>
+        <div class="stat-label">Outstanding Guest Balances</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-icon bg-primary"><i class="bi bi-cash-stack"></i></div>
+      <div>
+        <div class="stat-value">$<%= Number(revenueMonth.total).toLocaleString(undefined,{minimumFractionDigits:2}) %></div>
+        <div class="stat-label">Revenue This Month (<%= revenueMonth.cnt %> bookings)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-icon bg-secondary"><i class="bi bi-cart-check"></i></div>
+      <div>
+        <div class="stat-value">$<%= Number(purchasesMonth.total).toLocaleString(undefined,{minimumFractionDigits:2}) %></div>
+        <div class="stat-label">Purchases This Month</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-icon bg-info"><i class="bi bi-bucket"></i></div>
+      <div>
+        <div class="stat-value"><%= pendingTasks.cnt %></div>
+        <div class="stat-label">Pending Housekeeping Tasks</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- ── OCCUPANCY TREND + RECENT BOOKINGS ────────────────────── -->
+  <div class="col-lg-7">
+    <div class="table-card p-3">
+      <h6 class="fw-bold mb-3">Rooms Occupied (last 7 days)</h6>
+      <canvas id="occupancyChart" height="110"></canvas>
+    </div>
+
+    <div class="table-card p-3 mt-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0">Recent Bookings</h6>
+        <a href="/bookings" class="small">View all →</a>
+      </div>
+      <table class="table erp-table table-sm">
+        <thead><tr><th>Booking #</th><th>Guest</th><th>Check-in</th><th>Status</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+          <% if (recentBookings.length === 0) { %>
+            <tr><td colspan="5" class="text-center text-muted py-3">No bookings yet.</td></tr>
+          <% } %>
+          <% recentBookings.forEach(b => { %>
+            <tr>
+              <td><a href="/bookings/<%= b.id %>"><%= b.booking_no %></a></td>
+              <td><%= b.guest_name %></td>
+              <td><%= new Date(b.check_in_date).toLocaleDateString() %></td>
+              <td><span class="badge bg-<%= b.status==='checked_in'?'primary':b.status==='checked_out'?'success':b.status==='cancelled'||b.status==='no_show'?'secondary':'warning' %> badge-status"><%= b.status.replace('_',' ') %></span></td>
+              <td class="text-end">$<%= Number(b.total).toFixed(2) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── ARRIVALS / DEPARTURES + ACTIVITY ─────────────────────── -->
+  <div class="col-lg-5">
+    <div class="table-card p-3">
+      <h6 class="fw-bold mb-2"><i class="bi bi-box-arrow-in-right text-primary"></i> Today's Arrivals</h6>
+      <% if (todaysArrivals.length === 0) { %>
+        <p class="text-muted small mb-0">No arrivals scheduled today.</p>
+      <% } else { %>
+        <table class="table table-sm mb-0">
+          <tbody>
+            <% todaysArrivals.forEach(a => { %>
+              <tr>
+                <td><a href="/bookings/<%= a.id %>"><%= a.guest_name %></a> <span class="text-muted">— Room <%= a.room_number %></span></td>
+                <td class="text-end"><span class="badge bg-<%= a.status==='checked_in'?'primary':'warning' %> badge-status"><%= a.status.replace('_',' ') %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+
+    <div class="table-card p-3 mt-3">
+      <h6 class="fw-bold mb-2"><i class="bi bi-box-arrow-right text-warning"></i> Today's Departures</h6>
+      <% if (todaysDepartures.length === 0) { %>
+        <p class="text-muted small mb-0">No departures scheduled today.</p>
+      <% } else { %>
+        <table class="table table-sm mb-0">
+          <tbody>
+            <% todaysDepartures.forEach(d => { %>
+              <tr>
+                <td><a href="/bookings/<%= d.id %>"><%= d.guest_name %></a> <span class="text-muted">— Room <%= d.room_number %></span></td>
+                <td class="text-end"><span class="badge bg-primary badge-status">checked in</span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+
+    <div class="table-card p-3 mt-3">
+      <h6 class="fw-bold mb-2"><i class="bi bi-clock-history"></i> Recent Activity</h6>
+      <ul class="list-unstyled small mb-0">
+        <% if (recentActivity.length === 0) { %>
+          <li class="text-muted">No activity recorded yet.</li>
+        <% } %>
+        <% recentActivity.forEach(a => { %>
+          <li class="mb-2 pb-2 border-bottom">
+            <strong><%= a.user_name || 'System' %></strong> — <%= a.description || a.action %>
+            <div class="text-muted" style="font-size:0.72rem"><%= new Date(a.created_at).toLocaleString() %></div>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const trendData = <%- JSON.stringify(occupancyTrend) %>;
+  const ctx = document.getElementById('occupancyChart');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: trendData.map(d => d.d),
+      datasets: [{
+        label: 'Rooms Occupied',
+        data: trendData.map(d => d.occupied),
+        borderColor: '#0f766e',
+        backgroundColor: 'rgba(15,118,110,0.1)',
+        fill: true,
+        tension: 0.3,
+      }]
+    },
+    options: { plugins: { legend: { display: false } } }
+  });
+</script>
+
+<%- include('../partials/app-bottom') %>

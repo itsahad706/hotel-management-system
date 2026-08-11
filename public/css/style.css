@@ -1,0 +1,249 @@
+/* ── public/css/style.css ─────────────────────────────────────── */
+
+:root {
+  --primary: #0f766e;
+  --primary-dark: #0d5c56;
+  --sidebar-bg: #111827;
+  --sidebar-hover: #1f2937;
+  --bg: #f3f4f6;
+  --card-bg: #ffffff;
+  --border: #e5e7eb;
+  --text-muted: #6b7280;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 0.925rem;
+  color: #111827;
+}
+
+a { text-decoration: none; }
+
+.app-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── Sidebar ───────────────────────────────────────────────────── */
+.sidebar {
+  width: 250px;
+  min-width: 250px;
+  background: var(--sidebar-bg);
+  color: #d1d5db;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  padding: 1.25rem 1.25rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  border-bottom: 1px solid #1f2937;
+}
+.sidebar-brand i { color: var(--primary); margin-right: 0.4rem; }
+
+.sidebar-nav { padding: 0.75rem 0; flex: 1; }
+
+.sidebar-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 1.25rem;
+  color: #9ca3af;
+  font-size: 0.875rem;
+  transition: background 0.15s, color 0.15s;
+  border-left: 3px solid transparent;
+}
+.sidebar-nav a:hover { background: var(--sidebar-hover); color: #fff; }
+.sidebar-nav a.active {
+  background: var(--sidebar-hover);
+  color: #fff;
+  border-left-color: var(--primary);
+}
+.sidebar-nav a i { width: 18px; text-align: center; }
+
+.nav-section {
+  padding: 1rem 1.25rem 0.35rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+  font-weight: 700;
+}
+
+/* ── Main area ─────────────────────────────────────────────────── */
+.main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.topbar {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.topbar-spacer { flex: 1; }
+.sidebar-toggle { background: none; border: none; font-size: 1.4rem; }
+
+.content { padding: 1.75rem; flex: 1; }
+
+.page-footer {
+  padding: 1rem 1.75rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  background: #fff;
+}
+
+/* ── Page header ───────────────────────────────────────────────── */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.page-header h1 { font-size: 1.5rem; font-weight: 700; margin: 0; }
+.page-header .subtitle { color: var(--text-muted); font-size: 0.85rem; }
+
+/* ── Cards ─────────────────────────────────────────────────────── */
+.card { border: 1px solid var(--border); border-radius: var(--radius); }
+.stat-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.stat-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+.stat-value { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+.stat-label { color: var(--text-muted); font-size: 0.78rem; }
+
+/* ── Tables ────────────────────────────────────────────────────── */
+.table-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+table.erp-table { margin-bottom: 0; }
+table.erp-table thead th {
+  background: #f9fafb;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.erp-table td { vertical-align: middle; }
+
+.badge-status { text-transform: capitalize; }
+
+/* ── Forms ─────────────────────────────────────────────────────── */
+.form-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+label.form-label { font-weight: 600; font-size: 0.85rem; }
+
+/* ── Date filter bar ───────────────────────────────────────────── */
+.date-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.25rem; }
+
+/* ── Login page ────────────────────────────────────────────────── */
+.auth-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0f766e, #111827);
+}
+.auth-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+}
+
+/* ── Invoice / folio print preview ────────────────────────────────── */
+.invoice-box {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2.5rem;
+  max-width: 850px;
+  margin: 0 auto;
+}
+.invoice-box .company-name { font-size: 1.3rem; font-weight: 800; }
+.invoice-total-row td { font-weight: 700; }
+
+/* ── Room status board ────────────────────────────────────────── */
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 0.75rem;
+}
+.room-card {
+  border-radius: var(--radius);
+  padding: 0.9rem 0.75rem;
+  color: #fff;
+  position: relative;
+  min-height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.room-card .room-number { font-size: 1.15rem; font-weight: 800; }
+.room-card .room-type { font-size: 0.72rem; opacity: 0.9; }
+.room-card .room-status-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.03em; font-weight: 700; opacity: 0.95; }
+.room-card.status-available   { background: #16a34a; }
+.room-card.status-occupied    { background: #dc2626; }
+.room-card.status-dirty       { background: #d97706; }
+.room-card.status-maintenance { background: #6366f1; }
+.room-card.status-out_of_order{ background: #4b5563; }
+.room-card .room-menu-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; border-radius: 6px; font-size: 0.75rem; padding: 0.1rem 0.4rem; }
+
+.room-legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.8rem; }
+.room-legend .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 0.35rem; vertical-align: middle; }
+
+/* ── Housekeeping / kanban-style task cards ───────────────────── */
+.task-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.75rem;
+}
+.task-card.status-done { border-left-color: #16a34a; opacity: 0.75; }
+.task-card.status-in_progress { border-left-color: #d97706; }
+
+@media (max-width: 991px) {
+  .sidebar { position: fixed; left: -260px; z-index: 1000; transition: left 0.2s ease; }
+  .sidebar.show { left: 0; }
+}
